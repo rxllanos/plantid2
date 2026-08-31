@@ -5,14 +5,13 @@ from .forms import CustomUserCreationForm
 
 def register(request):
     if request.method == 'POST':
-        user = form.save()
-        user.refresh_from_db()  # load the profile instance created by the signal
-        user.profile_photo = form.cleaned_data.get('profile_photo')
-        user.save()
-        raw_password = form.cleaned_data.get('password1')
-        user = authenticate(username=user.username, password=raw_password)
-        login(request, user)
-        return redirect('home')
+        form = CustomUserCreationForm(request.POST, request.FILES)
+        if form.is_valid():
+            user = form.save()
+            raw_password = form.cleaned_data.get('password1')
+            user = authenticate(username=user.username, password=raw_password)
+            login(request, user)
+            return redirect('home')
     else:
         form = CustomUserCreationForm()
     return render(request, 'accounts/register.html', {'form': form})
